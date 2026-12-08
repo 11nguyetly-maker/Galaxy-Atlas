@@ -223,4 +223,47 @@
 
   // Smooth fallback for missing WebGL.
   if(!window.THREE){$('#portalCanvas').style.display='none';$('#explorerCanvas').style.display='none';}
+
+  // Slide-deck presentation controls.
+  document.body.classList.add('presentation-mode');
+  const slides=$('main > section');
+  let activeSlide=0;
+  const slidePrev=$('#slidePrev'),slideNext=$('#slideNext'),slideCounter=$('#slideCounter'),slideProgress=$('#slideProgress');
+  function showSlide(index){
+    activeSlide=Math.max(0,Math.min(slides.length-1,index));
+    slides.forEach((slide,i)=>{
+      slide.classList.toggle('current-slide',i===activeSlide);
+      slide.setAttribute('aria-hidden',i===activeSlide?'false':'true');
+      if(i===activeSlide) slide.scrollTop=0;
+    });
+    slideCounter.textContent=String(activeSlide+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    slideProgress.style.width=((activeSlide+1)/slides.length*100)+'%';
+    slidePrev.disabled=activeSlide===0;
+    slideNext.disabled=activeSlide===slides.length-1;
+    slidePrev.style.opacity=activeSlide===0?'.35':'1';
+    slideNext.style.opacity=activeSlide===slides.length-1?'.35':'1';
+    const sectionId=slides[activeSlide].id;
+    navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+sectionId));
+  }
+  slidePrev.addEventListener('click',()=>showSlide(activeSlide-1));
+  slideNext.addEventListener('click',()=>showSlide(activeSlide+1));
+  $('#slideFullscreen').addEventListener('click',async()=>{
+    try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){console.info('Fullscreen is not available in this browser.');}
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();showSlide(activeSlide+1);}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();showSlide(activeSlide-1);}
+    else if(e.key==='Home'){e.preventDefault();showSlide(0);}
+    else if(e.key==='End'){e.preventDefault();showSlide(slides.length-1);}
+  });
+  let touchStartX=0,touchStartY=0;
+  document.addEventListener('touchstart',e=>{touchStartX=e.changedTouches[0].screenX;touchStartY=e.changedTouches[0].screenY;},{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].screenX-touchStartX,dy=e.changedTouches[0].screenY-touchStartY;
+    if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.3)showSlide(activeSlide+(dx<0?1:-1));
+  },{passive:true});
+  showSlide(0);
+
 })();
