@@ -33,8 +33,22 @@ body.presentation-mode{overflow:hidden;background:#080a18}
 .presentation-tools{display:flex;align-items:center;justify-content:flex-end;gap:16px}
 .keyboard-hint{font:8px 'DM Sans',sans-serif;letter-spacing:.14em;color:#85839e}
 .slide-fullscreen{font-size:20px}
-.presentation-mode main>section.current-slide{animation:slideReveal .48s cubic-bezier(.2,.7,.2,1) both}
-@keyframes slideReveal{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.presentation-mode main>section.current-slide{animation:slideBounceIn .68s cubic-bezier(.2,1.35,.35,1) both;will-change:transform,opacity}
+@keyframes slideBounceIn{
+  0%{opacity:0;transform:translate3d(0,30px,0) scale(.965)}
+  58%{opacity:1;transform:translate3d(0,-7px,0) scale(1.008)}
+  78%{transform:translate3d(0,3px,0) scale(.998)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.presentation-mode main>section.current-slide .section-heading,
+.presentation-mode main>section.current-slide .hero-copy,
+.presentation-mode main>section.current-slide .closing-content{animation:slideContentSettle .58s cubic-bezier(.2,1.2,.35,1) .06s both}
+@keyframes slideContentSettle{
+  0%{opacity:0;transform:translateY(16px)}
+  68%{opacity:1;transform:translateY(-3px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.slide-arrow:active,.slide-fullscreen:active{transform:scale(.9)}
 .presentation-mode .hero.current-slide .hero-copy{max-width:590px}
 .presentation-mode .hero.current-slide .hero-bottom{bottom:95px}
 .presentation-mode .hero.current-slide .portal-caption{bottom:16%}
@@ -50,4 +64,4 @@ body.presentation-mode{overflow:hidden;background:#080a18}
  .presentation-mode .scene-frame{min-height:300px}
  .presentation-mode .milky-map{height:300px}
 }
-@media(prefers-reduced-motion:reduce){.presentation-mode main>section.current-slide{animation:none}.presentation-progress span{transition:none}}
+@media(prefers-reduced-motion:reduce){.presentation-mode main>section.current-slide,.presentation-mode main>section.current-slide .section-heading,.presentation-mode main>section.current-slide .hero-copy,.presentation-mode main>section.current-slide .closing-content{animation:none;will-change:auto}.presentation-progress span{transition:none}}
