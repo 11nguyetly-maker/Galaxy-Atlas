@@ -226,7 +226,7 @@
 
   // Slide-deck presentation controls.
   document.body.classList.add('presentation-mode');
-  const slides=$('main > section');
+  const slides=$$('main > section');
   let activeSlide=0;
   const slidePrev=$('#slidePrev'),slideNext=$('#slideNext'),slideCounter=$('#slideCounter'),slideProgress=$('#slideProgress');
   function showSlide(index){
